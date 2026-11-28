@@ -8,6 +8,6 @@
     "minimist": "1.2.0",
     "node-fetch": "2.6.0",
     "jsonwebtoken": "8.5.0",
-    "axios": "0.18.0"
+    "axios": "0.34.0"
   }
 }
