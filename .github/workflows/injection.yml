@@ -1,0 +1,16 @@
+# Intentionally unsafe: triggers CodeQL "actions" findings.
+name: Unsafe workflow
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+permissions: write-all
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Echo title (script injection)
+        run: echo "${{ github.event.issue.title }}"
