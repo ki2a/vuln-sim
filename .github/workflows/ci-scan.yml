@@ -27,7 +27,7 @@ jobs:
         run: |
           docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/ci-scan:1e633e26d8f9 ci-scan /src --fail-on critical --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif
       - name: Send the results to the platform (findings only, no code)
-        if: always()
+        if: always() && github.event_name == 'push'   # branch runs only: the platform refuses a pull request's run
         run: |
           docker run --rm -v "$PWD:/src:ro" -v "$GITHUB_EVENT_PATH:/event.json:ro" -e GITHUB_EVENT_PATH=/event.json \
             -e GITHUB_REPOSITORY -e GITHUB_REF -e ACTIONS_ID_TOKEN_REQUEST_URL -e ACTIONS_ID_TOKEN_REQUEST_TOKEN \
