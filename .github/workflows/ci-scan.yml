@@ -1,0 +1,22 @@
+name: ci-scan
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write      # GitHub's identity token proves which repository uploads: no secret to create
+jobs:
+  ci-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - name: Scan for secrets and infrastructure mistakes
+        run: |
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/ci-scan:f07f3c3c9409 ci-scan /src --fail-on critical
+      - name: Send the results to the platform (findings only, no code)
+        if: always()
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v "$GITHUB_EVENT_PATH:/event.json:ro" -e GITHUB_EVENT_PATH=/event.json \
+            -e GITHUB_REPOSITORY -e GITHUB_REF -e ACTIONS_ID_TOKEN_REQUEST_URL -e ACTIONS_ID_TOKEN_REQUEST_TOKEN \
+            ghcr.io/ki2a/ci-scan:f07f3c3c9409 ci-scan /src --fail-on none --upload --endpoint https://d1shhsylo2o6rv.cloudfront.net || true
