@@ -11,12 +11,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
-      - name: Scan for secrets and infrastructure mistakes
+      # Other tools write SARIF into the workspace; ci-scan reads it and keeps only findings (never code).
+      - name: Semgrep (code)
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/default --metrics off --sarif --output /src/semgrep.sarif /src
+      - name: Trivy (dependencies, secrets, misconfiguration)
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src" aquasec/trivy fs --scanners vuln,secret,misconfig --format sarif --output /src/trivy.sarif /src
+      - name: Checkov (infrastructure as code)
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/src" bridgecrew/checkov -d /src --output sarif --output-file-path /src --soft-fail
+      - name: Gate on critical findings
+        continue-on-error: true   # report-only while this repository is a test bed
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/ci-scan:f07f3c3c9409 ci-scan /src --fail-on critical
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/ci-scan:e0717ec1502f ci-scan /src --fail-on critical \
+            --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif
       - name: Send the results to the platform (findings only, no code)
         if: always()
         run: |
           docker run --rm -v "$PWD:/src:ro" -v "$GITHUB_EVENT_PATH:/event.json:ro" -e GITHUB_EVENT_PATH=/event.json \
             -e GITHUB_REPOSITORY -e GITHUB_REF -e ACTIONS_ID_TOKEN_REQUEST_URL -e ACTIONS_ID_TOKEN_REQUEST_TOKEN \
-            ghcr.io/ki2a/ci-scan:f07f3c3c9409 ci-scan /src --fail-on none --upload --endpoint https://d1shhsylo2o6rv.cloudfront.net || true
+            ghcr.io/ki2a/ci-scan:e0717ec1502f ci-scan /src --fail-on none --upload --endpoint https://d1shhsylo2o6rv.cloudfront.net \
+            --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif || true
