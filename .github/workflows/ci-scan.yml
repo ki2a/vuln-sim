@@ -31,7 +31,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src:ro" -v "$GITHUB_EVENT_PATH:/event.json:ro" -e GITHUB_EVENT_PATH=/event.json \
             -e GITHUB_REPOSITORY -e GITHUB_REF -e ACTIONS_ID_TOKEN_REQUEST_URL -e ACTIONS_ID_TOKEN_REQUEST_TOKEN \
-            ghcr.io/ki2a/ci-scan:1e633e26d8f9 ci-scan /src --fail-on none --upload --endpoint https://d1shhsylo2o6rv.cloudfront.net --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif || true
+            ghcr.io/ki2a/ci-scan:1e633e26d8f9 ci-scan /src --fail-on none --upload --endpoint https://leo.teaklabs.io --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif || true
       - name: Report to the pull request (findings only; a fork's read-only token only warns)
         if: always()
         env:
