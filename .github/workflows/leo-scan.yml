@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - name: Leo Secret Scan
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:9cefaad20c41 \
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
             leo-scan /src --scanners secrets --fail-on high
   iac-scan:
     name: Leo IaC Scan
@@ -30,7 +30,7 @@ jobs:
           find . -name Chart.yaml -not -path '*/charts/*' -exec sh -c 'd=$(dirname "$1"); helm template "$d" > "$d/rendered.helm.yaml" || rm "$d/rendered.helm.yaml"' _ {} \;
       - name: Leo IaC Scan
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:9cefaad20c41 \
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
             leo-scan /src --scanners iac --fail-on high --sarif /src/results_sarif.sarif
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - name: Leo Workflow Scan
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:9cefaad20c41 \
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
             leo-scan /src --scanners workflows --fail-on high
   dependency-scan:
     name: Leo Dependency Scan
@@ -57,7 +57,7 @@ jobs:
         run: docker run --rm -v "$PWD:/src" aquasec/trivy fs --scanners vuln,secret,misconfig --format sarif --output /src/trivy.sarif /src
       - name: Leo Dependency Scan
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:9cefaad20c41 \
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
             leo-scan /src --scanners deps --fail-on high --sarif /src/trivy.sarif
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
       - name: Leo AI Scan
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:9cefaad20c41 \
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
             leo-scan /src --scanners ai --fail-on high
   code-scan:
     name: Leo Code Scan
@@ -84,7 +84,7 @@ jobs:
         run: docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/default --metrics off --sarif --output /src/semgrep.sarif /src
       - name: Leo Code Scan
         run: |
-          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:9cefaad20c41 \
+          docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
             leo-scan /src --scanners sarif --fail-on high --sarif /src/semgrep.sarif
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         if: always()
@@ -117,11 +117,11 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src:ro" -v "$GITHUB_EVENT_PATH:/event.json:ro" -e GITHUB_EVENT_PATH=/event.json \
             -e GITHUB_REPOSITORY -e GITHUB_REF -e ACTIONS_ID_TOKEN_REQUEST_URL -e ACTIONS_ID_TOKEN_REQUEST_TOKEN \
-            ghcr.io/ki2a/leo-scan:9cefaad20c41 leo-scan /src --fail-on none --upload --endpoint https://leo.teaklabs.io --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif || true
+            ghcr.io/ki2a/leo-scan:0c6cdbf9a795 leo-scan /src --fail-on none --upload --endpoint https://leo.teaklabs.io --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif || true
       - name: Report to the pull request (findings only; a fork's read-only token only warns)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           docker run --rm -v "$PWD:/src:ro" -v "$GITHUB_EVENT_PATH:/event.json:ro" -e GITHUB_EVENT_PATH=/event.json \
             -e GITHUB_REPOSITORY -e GITHUB_SHA -e GITHUB_API_URL -e GITHUB_TOKEN \
-            ghcr.io/ki2a/leo-scan:9cefaad20c41 leo-scan /src --fail-on high --pr-comment --annotate --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif || true
+            ghcr.io/ki2a/leo-scan:0c6cdbf9a795 leo-scan /src --fail-on high --pr-comment --annotate --sarif /src/semgrep.sarif --sarif /src/trivy.sarif --sarif /src/results_sarif.sarif || true

@@ -1,0 +1,18 @@
+name: Demo deploy
+# Shows code to cloud: this workflow assumes a cloud role from the main branch with GitHub's identity token. It deploys nothing and only says who it became.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a   # v4
+        with:
+          role-to-assume: arn:aws:iam::706548151175:role/demo-github-deploy
+          aws-region: ap-south-1
+      - run: aws sts get-caller-identity --query Arn --output text
