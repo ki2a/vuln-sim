@@ -11,7 +11,7 @@ jobs:
     name: Leo Secret Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - name: Leo Secret Scan
         run: |
           docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
@@ -20,7 +20,7 @@ jobs:
     name: Leo IaC Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - name: Checkov (infrastructure-as-code mistakes)
         continue-on-error: true   # a tool that fails to start does not stop the scan
         run: docker run --rm -v "$PWD:/src" bridgecrew/checkov -d /src --output sarif --output-file-path /src --soft-fail
@@ -42,7 +42,7 @@ jobs:
     name: Leo Workflow Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - name: Leo Workflow Scan
         run: |
           docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
@@ -51,7 +51,7 @@ jobs:
     name: Leo Dependency Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - name: Trivy (dependency vulnerabilities, secrets and misconfiguration)
         continue-on-error: true   # a tool that fails to start does not stop the scan
         run: docker run --rm -v "$PWD:/src" aquasec/trivy fs --scanners vuln,secret,misconfig --format sarif --output /src/trivy.sarif /src
@@ -69,7 +69,7 @@ jobs:
     name: Leo AI Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - name: Leo AI Scan
         run: |
           docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/ki2a/leo-scan:0c6cdbf9a795 \
@@ -78,7 +78,7 @@ jobs:
     name: Leo Code Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - name: Semgrep (code weaknesses)
         continue-on-error: true   # a tool that fails to start does not stop the scan
         run: docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/default --metrics off --sarif --output /src/semgrep.sarif /src
@@ -103,7 +103,7 @@ jobs:
       pull-requests: write     # only to comment on the pull request
       checks: write            # only to create the Leo Scan check run with its annotations
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
         with:
           pattern: scan-sarif-*
