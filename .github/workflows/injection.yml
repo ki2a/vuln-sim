@@ -4,7 +4,8 @@ on:
   issues:
     types: [opened]
   pull_request_target:
-permissions: write-all
+permissions:
+  contents: read   # no identity token: anyone can open an issue, and main is trusted by a cloud role
 jobs:
   greet:
     runs-on: ubuntu-latest
